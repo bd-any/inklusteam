@@ -46,16 +46,16 @@ export default function OpenGraphImage() {
               fontWeight: 800,
             }}
           >
-            AD
+            IS
           </div>
           <div style={{ fontSize: "30px", fontWeight: 700 }}>{siteConfig.name}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div style={{ fontSize: "66px", lineHeight: 1.05, fontWeight: 800, maxWidth: "900px" }}>
-            Raqamli astronomiya ta'lim platformasi
+            Inklyuziv STEAM fizika platformasi
           </div>
           <div style={{ fontSize: "28px", lineHeight: 1.4, color: "rgba(255,255,255,0.82)", maxWidth: "920px" }}>
-            Kurslar, VirtualLab, diagnostika va sertifikatlar bilan InkluSteam.uz.
+            Virtual laboratoriya, AI yordamchi, monitoring, portfolio va hisobotlar bilan InkluSteam.uz.
           </div>
         </div>
       </div>

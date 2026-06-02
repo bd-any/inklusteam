@@ -42,14 +42,14 @@ export function PublicCoursesPage() {
   return (
     <PublicShell>
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-10 md:px-6">
-        <section className="rounded-lg bg-[#0a1f44] px-5 py-8 text-white md:px-8">
-          <p className="text-sm font-semibold uppercase text-white/80">Kurslar</p>
+        <section className="rounded-lg bg-[#092034] px-5 py-8 text-white md:px-8">
+          <p className="text-sm font-semibold uppercase text-white/80">Modullar</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold md:text-5xl">
-            Astronomiya kurslari katalogi
+            Fizika modullari katalogi
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-white/80 md:text-base">
-            Mavzular, modullar, mikrodarslar, quizlar va laboratoriyalar bilan tuzilgan
-            kurslarni qidiring va ro'yxatdan o'tgach o'qishni boshlang.
+            Nazariya, STEAM faoliyat, virtual laboratoriya, mikro-quiz va inkluziv moslashtirish
+            bilan tuzilgan modullarni qidiring.
           </p>
         </section>
 
@@ -59,7 +59,7 @@ export function PublicCoursesPage() {
             <Input
               className="pl-9"
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Kurs, modul yoki mavzu bo'yicha qidirish"
+              placeholder="Modul, lab yoki mavzu bo'yicha qidirish"
               value={search}
             />
           </label>
@@ -95,7 +95,7 @@ export function PublicCoursesPage() {
                   <p className="text-sm leading-6 text-muted-foreground">{course.description}</p>
                   <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                     <span>Modullar: {course.modules.length}</span>
-                    <span>O'zlashtirish: {course.progress}%</span>
+                    <span>Monitoring: {course.progress}%</span>
                   </div>
                   <Button asChild className="w-full">
                     <Link href={`/courses/${course.id}`}>Batafsil</Link>
@@ -106,7 +106,7 @@ export function PublicCoursesPage() {
           </section>
         ) : (
           <EmptyState
-            title="Kurs topilmadi"
+            title="Modul topilmadi"
             description="Qidiruv shartlarini o'zgartiring yoki keyinroq qayta tekshiring."
           />
         )}

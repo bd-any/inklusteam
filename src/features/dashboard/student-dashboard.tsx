@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { certificatesService, labsService, monitoringService, portfolioService, studentService } from "@/lib/api/services";
+import { labsService, monitoringService, portfolioService, studentService } from "@/lib/api/services";
 import { useAuth } from "@/lib/providers/auth-provider";
 import { formatDate } from "@/lib/utils";
 
@@ -48,12 +48,6 @@ export function StudentDashboard() {
     queryFn: () => portfolioService.listMine(),
     enabled: Boolean(user?.id),
   });
-  const certificatesQuery = useQuery({
-    queryKey: ["student-certificates", user?.id],
-    queryFn: () => certificatesService.listMine(),
-    enabled: Boolean(user?.id),
-  });
-
   if (dashboardQuery.isLoading || !dashboardQuery.data) {
     return <LoadingGrid />;
   }
@@ -67,14 +61,14 @@ export function StudentDashboard() {
       <PageHeader
         eyebrow="Talaba paneli"
         title={`Salom, ${data.user.fullName}`}
-        description="Kurs o'zlashtirilishi, zaif mavzular, AI tavsiyalari, laboratoriya ishlari, portfolio va sertifikatlar."
+        description="Fizika modullari, zaif mavzular, AI tavsiyalari, virtual laboratoriya, personal xarita va portfolio."
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
-              <Link href="/diagnostics">Diagnostika</Link>
+              <Link href="/student/statistics">Monitoring</Link>
             </Button>
             <Button>
-              <Link className="text-sm" href="/courses">Kurslar</Link>
+              <Link className="text-sm" href="/student/courses">Modullar</Link>
             </Button>
           </div>
         }
@@ -196,7 +190,7 @@ export function StudentDashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Lab, portfolio va sertifikat</CardTitle>
+            <CardTitle>Lab, portfolio va personal xarita</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
             <div className="rounded-lg border border-border p-3">
@@ -206,7 +200,7 @@ export function StudentDashboard() {
               Portfolio ishlari: <strong>{portfolioQuery.data?.length ?? 0}</strong>
             </div>
             <div className="rounded-lg border border-border p-3">
-              Sertifikatlar: <strong>{certificatesQuery.data?.length ?? 0}</strong>
+              Personal xarita: <strong>tayyorlanmoqda</strong>
             </div>
           </CardContent>
         </Card>

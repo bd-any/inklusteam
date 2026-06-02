@@ -5,8 +5,7 @@ export type Role =
   | "methodist"
   | "expert"
   | "moderator"
-  | "admin"
-  | "researcher";
+  | "admin";
 
 export type MaterialType =
   | "pdf"

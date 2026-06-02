@@ -15,7 +15,6 @@ const roleLabels: Record<Role, string> = {
   expert: "EKSPERT",
   moderator: "MODERATOR",
   admin: "ADMIN",
-  researcher: "TADQIQOTCHI",
 };
 
 export function AppSidebar({
@@ -36,7 +35,7 @@ export function AppSidebar({
         <div>
           <p className="text-lg font-semibold tracking-tight">InkluSteam.uz</p>
           <p className="text-sm text-muted-foreground">
-            Astronomiya ta'lim paneli
+            Inklyuziv STEAM fizika paneli
           </p>
         </div>
       </div>

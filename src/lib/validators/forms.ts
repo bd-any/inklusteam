@@ -121,7 +121,7 @@ export const adminUserSchema = z.object({
   firstName: z.string().min(2, "Ism kiriting"),
   lastName: z.string().min(2, "Familiya kiriting"),
   email: z.string().email("Email manzili noto'g'ri"),
-  role: z.enum(["student", "teacher", "methodist", "expert", "moderator", "researcher"]),
+  role: z.enum(["student", "teacher", "methodist", "expert", "moderator"]),
   password: z.string().min(8, "Parol kamida 8 ta belgidan iborat bo'lsin"),
   phone: z.string().optional(),
 });

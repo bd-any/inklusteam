@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { PublicCourseDetailPage } from "@/features/astro/public-course-detail-page";
+import { PublicCourseDetailPage } from "@/features/platform/public-course-detail-page";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Kurs",
-  description: "Astronomiya kursi modullari, darslari, quizlari va laboratoriyalari.",
+  description: "Fizika moduli, darslari, mikro-quizlari, moslashtirish qaydlari va virtual laboratoriyalari.",
   path: "/courses",
 });
 

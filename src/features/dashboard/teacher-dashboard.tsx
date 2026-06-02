@@ -54,8 +54,8 @@ export function TeacherDashboard() {
     <div className="space-y-4">
       <PageHeader
         eyebrow="O'qituvchi paneli"
-        title={`Astronomiya kurslari: ${data.user.fullName}`}
-        description="Kurs, modul, test, laboratoriya topshirig'i va guruh kuzatuvi."
+        title={`Fizika modullari: ${data.user.fullName}`}
+        description="Modul, virtual laboratoriya, mikro-quiz, rubrika, portfolio va qisqa monitoring."
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">

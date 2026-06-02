@@ -35,11 +35,10 @@ const roleLabels = {
   methodist: "Metodist",
   expert: "Ekspert",
   moderator: "Moderator",
-  researcher: "Tadqiqotchi",
 } as const;
 
 function generateTemporaryPassword() {
-  return `Astro${Math.random().toString(36).slice(2, 8)}!23`;
+  return `Inklu${Math.random().toString(36).slice(2, 8)}!23`;
 }
 
 export function UsersManagement() {
@@ -181,7 +180,6 @@ export function UsersManagement() {
                         <SelectItem value="methodist">Metodist</SelectItem>
                         <SelectItem value="expert">Ekspert</SelectItem>
                         <SelectItem value="moderator">Moderator</SelectItem>
-                        <SelectItem value="researcher">Tadqiqotchi</SelectItem>
                       </SelectContent>
                     </Select>
                   )}

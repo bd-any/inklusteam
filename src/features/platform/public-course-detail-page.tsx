@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BookOpen, ClipboardCheck, FlaskConical } from "lucide-react";
+import { Accessibility, BookOpen, ClipboardCheck, FlaskConical } from "lucide-react";
 
 import { PublicShell } from "@/components/layout/public-shell";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -28,9 +28,9 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
         method: "POST",
         body: JSON.stringify({}),
       }),
-    onSuccess: () => toast.success("Kursga yozildingiz"),
+    onSuccess: () => toast.success("Modulga yozildingiz"),
     onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Kursga yozilishda xatolik"),
+      toast.error(error instanceof Error ? error.message : "Modulga yozilishda xatolik"),
   });
 
   if (courseQuery.isLoading) {
@@ -48,7 +48,7 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
     return (
       <PublicShell>
         <main className="mx-auto max-w-7xl px-4 py-10 md:px-6">
-          <EmptyState title="Kurs topilmadi" description="Kurs havolasi noto'g'ri yoki arxivlangan." />
+          <EmptyState title="Modul topilmadi" description="Havola noto'g'ri yoki modul arxivlangan." />
         </main>
       </PublicShell>
     );
@@ -58,16 +58,16 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
     <PublicShell>
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-10 md:px-6">
         <section className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-          <div className="rounded-lg bg-[#0a1f44] p-6 text-white md:p-8">
+          <div className="rounded-lg bg-[#092034] p-6 text-white md:p-8">
             <Badge className="bg-white/10 text-white" variant="neutral">
-              {course.level || "Astronomiya kursi"}
+              {course.level || "Fizika moduli"}
             </Badge>
             <h1 className="mt-4 text-3xl font-semibold md:text-5xl">{course.title}</h1>
             <p className="mt-4 max-w-3xl leading-7 text-white/85">{course.description}</p>
           </div>
           <Card>
             <CardHeader>
-              <CardTitle>Kurs holati</CardTitle>
+              <CardTitle>Modul holati</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-3 text-sm">
@@ -76,7 +76,7 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
                   <span className="font-medium">{course.duration || "Belgilanmagan"}</span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted-foreground">Modullar</span>
+                  <span className="text-muted-foreground">Bo'limlar</span>
                   <span className="font-medium">{course.modules.length}</span>
                 </div>
               </div>
@@ -86,7 +86,7 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
                   disabled={enrollMutation.isPending}
                   onClick={() => enrollMutation.mutate()}
                 >
-                  {enrollMutation.isPending ? "Yozilmoqda..." : "Kursga yozilish"}
+                  {enrollMutation.isPending ? "Yozilmoqda..." : "Modulga yozilish"}
                 </Button>
               ) : (
                 <Button asChild className="w-full">
@@ -97,11 +97,12 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
           </Card>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="grid gap-4 md:grid-cols-4">
           {[
-            { icon: BookOpen, title: "Mikrodarslar", value: "qisqa va bosqichli" },
-            { icon: ClipboardCheck, title: "Testlar", value: "natija va zaif mavzu" },
-            { icon: FlaskConical, title: "Laboratoriyalar", value: "amaliy simulyatsiya" },
+            { icon: BookOpen, title: "Nazariya", value: "qisqa va bosqichli" },
+            { icon: FlaskConical, title: "Virtual lab", value: "parametr bilan tajriba" },
+            { icon: ClipboardCheck, title: "Mikro-quiz", value: "5-10 daqiqalik nazorat" },
+            { icon: Accessibility, title: "Moslashtirish", value: "UDL va qulay interfeys" },
           ].map((item) => (
             <Card key={item.title}>
               <CardHeader>
@@ -145,8 +146,8 @@ export function PublicCourseDetailPage({ courseId }: { courseId: string }) {
             ) : (
               <EmptyState
                 embedded
-                title="Modullar hali kiritilmagan"
-                description="O'qituvchi kurs tarkibini to'ldirganda bu yerda ko'rinadi."
+                title="Bo'limlar hali kiritilmagan"
+                description="O'qituvchi modul tarkibini to'ldirganda bu yerda ko'rinadi."
               />
             )}
           </CardContent>

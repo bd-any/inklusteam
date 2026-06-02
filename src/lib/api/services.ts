@@ -366,7 +366,6 @@ const rolePriority: Role[] = [
   "moderator",
   "methodist",
   "expert",
-  "researcher",
   "teacher",
   "student",
   "guest",
@@ -381,14 +380,14 @@ const rolePermissions: RolePermission[] = [
       "Materiallarni yuklab olish",
       "AI tavsiyalarni ko'rish",
       "Lab va portfolio topshirish",
-      "Sertifikat olish",
+      "Personal xarita va monitoringni yuritish",
     ],
   },
   {
     id: "teacher",
     role: "teacher",
     permissions: [
-      "Astronomiya kurslarini boshqarish",
+      "Fizika modullarini boshqarish",
       "Modul, test va laboratoriya topshiriqlarini yaratish",
       "Talaba topshiriqlarini ko'rib chiqish",
       "Guruh faollik xaritasi va xavf ro'yxatlarini ko'rish",
@@ -421,6 +420,7 @@ const rolePermissions: RolePermission[] = [
       "Kontent sifat auditi",
       "Rubrika tasdiqlash",
       "Metodik shablonlar",
+      "Personal xarita va moslashtirish tavsiyalari",
     ],
   },
   {
@@ -430,15 +430,6 @@ const rolePermissions: RolePermission[] = [
       "Ekspert kontent xulosasi",
       "Pilot natijalar tahlili",
       "Metodik tavsiyalar",
-    ],
-  },
-  {
-    id: "researcher",
-    role: "researcher",
-    permissions: [
-      "Faqat yig'ma tahlillar",
-      "CSV/XLSX eksportini tayyorlash",
-      "A/B tajriba statistikasi",
     ],
   },
 ];
@@ -3143,30 +3134,6 @@ export const adminService = {
   },
 };
 
-export interface AstroDataResult {
-  queryId?: string;
-  source: "simbad" | "nasa_exoplanet_archive" | "sdss";
-  query: string;
-  columns: string[];
-  rows: Array<Record<string, unknown>>;
-  csvDownloadReady: boolean;
-  visualizationReady: boolean;
-  aiInterpretation?: {
-    mode: string;
-    text: string;
-  };
-}
-
-export interface DiagnosticResult {
-  score: number;
-  correctAnswersCount: number;
-  totalQuestions: number;
-  weakTopics: string[];
-  knowledgeProfile: Array<{ topic: string; score: number }>;
-  recommendations: Array<{ topic: string; message: string }>;
-  pdfResultAvailable: boolean;
-}
-
 export const publicService = {
   async getCourses() {
     const payload = await apiRequest<{ items: RawCourse[] }>("/courses/catalog?page=1&limit=100", {
@@ -3180,51 +3147,6 @@ export const publicService = {
       auth: false,
     });
     return mapCourseDetail(payload);
-  },
-
-  async verifyCertificate(code: string) {
-    return apiRequest<{
-      valid: boolean;
-      code: string;
-      status?: string;
-      issuedAt?: string;
-      finalScore?: number;
-      course?: { id: string; title: string } | null;
-      student?: { id: string; fullName: string } | null;
-    }>(`/certificates/verify/${code}`, { auth: false });
-  },
-};
-
-export const astroDataService = {
-  async search(source: AstroDataResult["source"], query: string) {
-    return apiRequest<AstroDataResult>("/astro-data/search", {
-      method: "POST",
-      auth: false,
-      body: JSON.stringify({ source, query }),
-    });
-  },
-};
-
-export const diagnosticsService = {
-  async getEntryTest() {
-    return apiRequest<{
-      id: string;
-      title: string;
-      description: string;
-      questions: Array<{
-        id: string;
-        topic: string;
-        prompt: string;
-        options: Array<{ key: "A" | "B" | "C" | "D"; text: string }>;
-      }>;
-    }>("/tests/diagnostics/entry");
-  },
-
-  async submitEntryTest(answers: Array<{ questionId: string; selectedOption: string }>) {
-    return apiRequest<DiagnosticResult>("/tests/diagnostics/entry", {
-      method: "POST",
-      body: JSON.stringify({ answers }),
-    });
   },
 };
 
@@ -3295,19 +3217,6 @@ export const portfolioService = {
   },
 };
 
-export const certificatesService = {
-  async listMine() {
-    return apiRequest<Array<Record<string, unknown>>>("/certificates/my");
-  },
-
-  async generate(values: { courseId: string; studentId: string; finalScore?: number }) {
-    return apiRequest<Record<string, unknown>>("/certificates/generate", {
-      method: "POST",
-      body: JSON.stringify(values),
-    });
-  },
-};
-
 export const monitoringService = {
   async getProfile() {
     return apiRequest<{
@@ -3346,11 +3255,64 @@ export const roleDashboardService = {
     return apiRequest<Record<string, unknown>>("/dashboard/expert");
   },
 
-  async getResearcherDashboard() {
-    return apiRequest<Record<string, unknown>>("/dashboard/researcher");
+  async getReportsDashboard() {
+    return apiRequest<Record<string, unknown>>("/dashboard/reports");
   },
 
   async getAnalytics() {
     return apiRequest<Record<string, unknown>>("/analytics");
+  },
+};
+
+export interface PlatformTopic {
+  number: number;
+  title: string;
+  description: string;
+  steamActivity?: string;
+  virtualLab?: string;
+  inclusiveNotes?: string;
+}
+
+export interface PlatformVirtualLab {
+  id: string;
+  title: string;
+  purpose: string;
+  tools: string[];
+  adjustableParameters: string[];
+  instruction: string[];
+  safetyNote: string;
+  inclusiveOptions: string[];
+}
+
+export const platformService = {
+  async getPhysicsTopics() {
+    return apiRequest<PlatformTopic[]>("/platform/physics-topics", { auth: false });
+  },
+
+  async getVirtualLabs() {
+    return apiRequest<PlatformVirtualLab[]>("/platform/virtual-labs", { auth: false });
+  },
+
+  async getInclusiveAdaptations() {
+    return apiRequest<
+      Array<{
+        need: string;
+        title: string;
+        controls: string[];
+      }>
+    >("/platform/inclusive-adaptations", { auth: false });
+  },
+
+  async getKnowledgeBase() {
+    return apiRequest<
+      Array<{
+        category: string;
+        items: string[];
+      }>
+    >("/platform/knowledge-base", { auth: false });
+  },
+
+  async getReports() {
+    return apiRequest<Record<string, unknown>>("/platform/reports", { auth: false });
   },
 };

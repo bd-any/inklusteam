@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Orbit, X } from "lucide-react";
+import { Atom, Menu, X } from "lucide-react";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -25,12 +25,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
           <Link className="flex shrink-0 items-center gap-3" href="/">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Orbit className="h-5 w-5" />
+              <Atom className="h-5 w-5" />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-base font-semibold">InkluSteam.uz</span>
               <span className="block truncate text-xs text-muted-foreground">
-                Raqamli astronomiya ta'limi
+                Inklyuziv STEAM fizika
               </span>
             </span>
           </Link>
@@ -63,7 +63,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <ThemeToggle />
             <Button asChild className="hidden h-10 whitespace-nowrap px-4 sm:inline-flex" variant="outline">
-              <Link href="/register/student">Ro'yxatdan o'tish</Link>
+              <Link href="/courses">Demo modul</Link>
             </Button>
             <Button className="h-10 whitespace-nowrap px-4">
               <Link href={dashboardHref}>{user ? "Panel" : "Kirish"}</Link>

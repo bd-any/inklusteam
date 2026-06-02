@@ -78,7 +78,7 @@ export function AdminDashboard() {
             <CardTitle>Integratsiyalar holati</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {["SIMBAD", "NASA Exoplanet Archive", "SDSS", "AI kuzatuvi"].map((item) => (
+            {["AI provider", "Audit jurnali", "Fayl ombori", "Xavfsizlik filtrlari"].map((item) => (
               <div className="flex items-center justify-between rounded-lg border border-border p-3" key={item}>
                 <span className="text-sm font-medium">{item}</span>
                 <Badge variant="primary">Tayyor</Badge>
@@ -91,7 +91,7 @@ export function AdminDashboard() {
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[
           { title: "Foydalanuvchilar boshqaruvi", href: "/admin/users", value: data.totalUsers ?? 0 },
-          { title: "Kurslar boshqaruvi", href: "/admin/courses", value: data.platformActivity[0]?.value ?? 0 },
+          { title: "Modullar boshqaruvi", href: "/admin/courses", value: data.platformActivity[0]?.value ?? 0 },
           { title: "Moderatsiya navbati", href: "/admin/moderation", value: "Kutilmoqda" },
           { title: "Integratsiyalar holati", href: "/admin/ai-settings", value: "Tayyor" },
         ].map((item) => (

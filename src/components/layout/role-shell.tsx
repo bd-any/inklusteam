@@ -24,8 +24,7 @@ export function RoleShell({
   const router = useRouter();
   const { isLoading, user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const hasRoleAccess =
-    Boolean(user) && (user?.role === role || (role === "expert" && user?.role === "methodist"));
+  const hasRoleAccess = Boolean(user) && user?.role === role;
 
   useEffect(() => {
     if (!isLoading && (!user || !hasRoleAccess)) {

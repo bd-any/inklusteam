@@ -5,7 +5,7 @@ import { expertNavigation } from "@/config/navigation";
 
 export default function ExpertLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RoleShell items={expertNavigation} role="expert" title="Metodist / ekspert">
+    <RoleShell items={expertNavigation} role="expert" title="Ekspert">
       {children}
     </RoleShell>
   );

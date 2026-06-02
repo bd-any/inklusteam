@@ -1,0 +1,17 @@
+dist
+node_modules
+coverage
+.env.local
+uploads/*
+!uploads/.gitkeep
+!uploads/materials/.gitkeep
+!uploads/packages/.gitkeep
+*.log
+next
+.next
+out
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store

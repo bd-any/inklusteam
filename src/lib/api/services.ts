@@ -67,6 +67,7 @@ interface RawUser {
   locale?: string;
   language?: string;
   isActive?: boolean;
+  inactiveRole?: boolean;
 }
 
 interface RawCourse {
@@ -363,12 +364,8 @@ interface RawTestAttempt {
 
 const rolePriority: Role[] = [
   "admin",
-  "moderator",
-  "methodist",
-  "expert",
   "teacher",
   "student",
-  "guest",
 ];
 
 const rolePermissions: RolePermission[] = [
@@ -387,8 +384,8 @@ const rolePermissions: RolePermission[] = [
     id: "teacher",
     role: "teacher",
     permissions: [
-      "Fizika modullarini boshqarish",
-      "Modul, test va laboratoriya topshiriqlarini yaratish",
+      "Kurs va modullarni boshqarish",
+      "Dars, test va topshiriqlarni yaratish",
       "Talaba topshiriqlarini ko'rib chiqish",
       "Guruh faollik xaritasi va xavf ro'yxatlarini ko'rish",
     ],
@@ -404,34 +401,6 @@ const rolePermissions: RolePermission[] = [
       "Kurslar ustidan nazorat",
     ],
   },
-  {
-    id: "moderator",
-    role: "moderator",
-    permissions: [
-      "Kontent moderatsiyasi",
-      "Shikoyatlarni ko'rib chiqish",
-      "Cheklangan foydalanuvchilar ro'yxati",
-    ],
-  },
-  {
-    id: "methodist",
-    role: "methodist",
-    permissions: [
-      "Kontent sifat auditi",
-      "Rubrika tasdiqlash",
-      "Metodik shablonlar",
-      "Personal xarita va moslashtirish tavsiyalari",
-    ],
-  },
-  {
-    id: "expert",
-    role: "expert",
-    permissions: [
-      "Ekspert kontent xulosasi",
-      "Pilot natijalar tahlili",
-      "Metodik tavsiyalar",
-    ],
-  },
 ];
 
 function extractId(value: { _id?: string; id?: string }) {
@@ -443,7 +412,8 @@ function getPrimaryRole(roles: Role[]) {
 }
 
 function mapUser(raw: RawUser): User {
-  const roles: Role[] = raw.roles?.length ? raw.roles : ["student"];
+  const roles: Role[] = (raw.roles ?? []).filter((role) => rolePriority.includes(role));
+  const inactiveRole = Boolean(raw.inactiveRole) || roles.length === 0;
 
   return {
     id: extractId(raw),
@@ -451,12 +421,13 @@ function mapUser(raw: RawUser): User {
     lastName: raw.lastName,
     fullName: `${raw.firstName} ${raw.lastName}`.trim(),
     email: raw.email,
-    role: getPrimaryRole(roles),
+    role: inactiveRole ? "student" : getPrimaryRole(roles),
     roles,
     avatar: raw.avatarUrl,
     phone: raw.phone,
     locale: raw.locale ?? raw.language,
     isActive: raw.isActive,
+    inactiveRole,
   };
 }
 
@@ -3247,14 +3218,6 @@ export const monitoringService = {
 };
 
 export const roleDashboardService = {
-  async getModeratorDashboard() {
-    return apiRequest<Record<string, unknown>>("/dashboard/moderator");
-  },
-
-  async getExpertDashboard() {
-    return apiRequest<Record<string, unknown>>("/dashboard/expert");
-  },
-
   async getReportsDashboard() {
     return apiRequest<Record<string, unknown>>("/dashboard/reports");
   },

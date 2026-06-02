@@ -9,7 +9,7 @@ const sections = [
   "Hamkorlikdagi rol",
   "Monitoring indikatorlari",
   "Progress dinamikasi",
-  "O'qituvchi/metodist izohlari",
+  "O'qituvchi izohlari",
 ];
 
 export default function StudentPersonalMapPage() {

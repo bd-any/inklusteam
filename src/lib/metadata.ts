@@ -4,16 +4,16 @@ export const siteConfig = {
   name: "InkluSteam.uz",
   shortName: "InkluSteam",
   description:
-    "InkluSteam.uz fizika ta'limi, virtual laboratoriyalar, AI yordamchi, inklyuziv moslashtirish, monitoring, portfolio va hisobotlar uchun raqamli STEAM platformasi.",
+    "InkluSteam.uz kurslar, modullar, dars materiallari, testlar, topshiriqlar, portfolio, kompetensiya xaritasi, hisobotlar va AI yordamchi uchun raqamli ta'lim platformasi.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://inklusteam.uz",
   locale: "uz_UZ",
   keywords: [
     "inklusteam",
     "inklusteam.uz",
-    "fizika modullari",
+    "elektron ta'lim",
     "ta'lim platformasi",
-    "virtual laboratoriya",
-    "inkluziv ta'lim",
+    "kurs boshqaruvi",
+    "kompetensiya xaritasi",
     "AI yordamchi",
   ],
 } as const;

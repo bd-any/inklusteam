@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Kurslar",
-  description: "InkluSteam.uz fizika modullari va virtual laboratoriya katalogi.",
+  description: "InkluSteam.uz kurs va modullar katalogi.",
   path: "/courses",
 });
 

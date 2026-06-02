@@ -1,10 +1,6 @@
 export type Role =
-  | "guest"
   | "student"
   | "teacher"
-  | "methodist"
-  | "expert"
-  | "moderator"
   | "admin";
 
 export type MaterialType =
@@ -47,6 +43,7 @@ export interface User {
   phone?: string;
   locale?: string;
   isActive?: boolean;
+  inactiveRole?: boolean;
   branch?: string;
   bio?: string;
   competencyFocus?: string;

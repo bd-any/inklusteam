@@ -4,11 +4,10 @@ import type { NextRequest } from "next/server";
 const ROLE_PREFIX: Record<string, string> = {
   "/student": "student",
   "/teacher": "teacher",
-  "/methodologist": "methodist",
-  "/moderator": "moderator",
-  "/expert": "expert",
   "/admin": "admin",
 };
+
+const ACTIVE_ROLES = new Set(["student", "teacher", "admin"]);
 
 function getRequiredRole(pathname: string) {
   return Object.entries(ROLE_PREFIX).find(([prefix]) =>
@@ -30,11 +29,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const roleMatches = role === requiredRole;
+  if (!ACTIVE_ROLES.has(role)) {
+    const redirectUrl = new URL("/login", request.url);
+    redirectUrl.searchParams.set("message", "Bu rol tizimda faol emas");
+    return NextResponse.redirect(redirectUrl);
+  }
 
-  if (!roleMatches) {
-    const dashboardPrefix = role === "methodist" ? "methodologist" : role;
-    const redirectUrl = new URL(`/${dashboardPrefix}/dashboard`, request.url);
+  if (role !== requiredRole) {
+    const redirectUrl = new URL(`/${role}/dashboard`, request.url);
     return NextResponse.redirect(redirectUrl);
   }
 
@@ -45,9 +47,6 @@ export const config = {
   matcher: [
     "/student/:path*",
     "/teacher/:path*",
-    "/methodologist/:path*",
-    "/moderator/:path*",
-    "/expert/:path*",
     "/admin/:path*",
   ],
 };

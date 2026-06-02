@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "InkluSteam.uz",
   description:
-    "Inklyuziv STEAM fizika modullari, virtual laboratoriya, AI yordamchi, monitoring, portfolio va hisobotlar platformasi.",
+    "Fizika modullari, virtual laboratoriyalar, AI yordamchi, personal xarita, qisqa monitoring, portfolio va hisobotlarni birlashtirgan adaptiv raqamli muhit.",
   path: "/",
 });
 

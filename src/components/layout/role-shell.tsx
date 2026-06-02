@@ -25,26 +25,29 @@ export function RoleShell({
   const { isLoading, user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const hasRoleAccess = Boolean(user) && user?.role === role;
+  const fallbackHref = user ? dashboardHomeByRole[user.role] ?? "/login" : "/login";
 
   useEffect(() => {
     if (!isLoading && (!user || !hasRoleAccess)) {
-      router.replace(user ? dashboardHomeByRole[user.role] : "/login");
+      router.replace(fallbackHref);
     }
-  }, [hasRoleAccess, isLoading, role, router, user]);
+  }, [fallbackHref, hasRoleAccess, isLoading, router, user]);
 
   if (isLoading || !user || !hasRoleAccess) {
     return (
-      <main className="app-shell mx-auto max-w-7xl">
+      <main className="app-shell">
         <LoadingGrid />
       </main>
     );
   }
 
   return (
-    <div className="app-shell overflow-x-hidden">
-      <div className="mx-auto grid max-w-7xl gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="min-h-screen overflow-x-hidden bg-background">
+      <div className="lg:grid lg:min-h-screen lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
         <div className="hidden lg:block">
-          <AppSidebar role={role} items={items} />
+          <div className="sticky top-0 h-screen">
+            <AppSidebar role={role} items={items} />
+          </div>
         </div>
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 bg-secondary/30 backdrop-blur-sm lg:hidden">
@@ -54,7 +57,7 @@ export function RoleShell({
               onClick={() => setMobileOpen(false)}
               type="button"
             />
-            <div className="app-drawer-panel relative h-full w-80 max-w-[85vw] p-4">
+            <div className="app-drawer-panel relative h-full w-80 max-w-[85vw] p-0">
               <AppSidebar
                 role={role}
                 items={items}
@@ -63,7 +66,7 @@ export function RoleShell({
             </div>
           </div>
         ) : null}
-        <div className="min-w-0 space-y-4">
+        <div className="app-shell min-w-0 space-y-4 lg:px-6 xl:px-8">
           <AppTopbar title={title} onMenuClick={() => setMobileOpen(true)} />
           <main className="min-w-0 space-y-4">{children}</main>
         </div>

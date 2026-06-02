@@ -19,7 +19,7 @@ export default function TelegramEntryPage() {
       return;
     }
 
-    router.replace(user ? dashboardHomeByRole[user.role] : "/login");
+    router.replace(user ? dashboardHomeByRole[user.role] ?? "/login" : "/login");
   }, [isLoading, router, user]);
 
   return (

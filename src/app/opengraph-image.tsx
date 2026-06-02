@@ -21,7 +21,7 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "56px",
           background:
-            "linear-gradient(135deg, #06142a, #0a1f44 55%, #4f7fa8)",
+            "linear-gradient(135deg, #241204, #7c2d12 55%, #f59e0b)",
           color: "white",
           fontFamily: "sans-serif",
         }}
@@ -46,16 +46,17 @@ export default function OpenGraphImage() {
               fontWeight: 800,
             }}
           >
-            IS
+            ME
           </div>
           <div style={{ fontSize: "30px", fontWeight: 700 }}>{siteConfig.name}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div style={{ fontSize: "66px", lineHeight: 1.05, fontWeight: 800, maxWidth: "900px" }}>
-            Inklyuziv STEAM fizika platformasi
+            
+Inklyuziv STEAM fizika platformasi
           </div>
           <div style={{ fontSize: "28px", lineHeight: 1.4, color: "rgba(255,255,255,0.82)", maxWidth: "920px" }}>
-            Virtual laboratoriya, AI yordamchi, monitoring, portfolio va hisobotlar bilan InkluSteam.uz.
+            Kurslar, modullar, testlar, topshiriqlar, portfolio, hisobotlar va AI yordamchi bilan InkluSteam.uz.
           </div>
         </div>
       </div>

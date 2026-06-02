@@ -14,7 +14,7 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="app-shell overflow-x-hidden bg-[linear-gradient(135deg,#f8fbff_0%,#eef5fc_48%,#dbeafe_100%)] dark:bg-[linear-gradient(135deg,#06101f_0%,#0a1f44_100%)]">
+    <div className="app-shell overflow-x-hidden bg-[linear-gradient(135deg,#fffaf2_0%,#fff0d7_48%,#ffd48a_100%)] dark:bg-[linear-gradient(135deg,#160d06_0%,#2a1908_100%)]">
       <div className="app-entry-shell mx-auto flex w-full max-w-7xl items-center justify-center">
         <section className="flex w-full min-w-0 items-center justify-center py-4">
           <Card className="w-full max-w-xl border-border/80 bg-white/95 shadow-soft backdrop-blur dark:bg-card/95">

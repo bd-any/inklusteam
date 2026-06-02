@@ -21,7 +21,7 @@ const staticBlocks = [
   },
   {
     title: "AI xavfsizligi",
-    text: "AI yakuniy baho bermaydi; draft kontent o'qituvchi yoki ekspert tomonidan tasdiqlanadi.",
+    text: "AI yakuniy baho bermaydi; draft kontent o'qituvchi tomonidan tasdiqlanadi.",
     icon: ShieldCheck,
   },
   {
@@ -45,7 +45,7 @@ export function KnowledgeBasePage() {
             Bilimlar bazasi
           </Badge>
           <h1 className="mt-4 text-3xl font-semibold md:text-5xl">
-            Fizika materiallari va inkluziv metodika
+            Dars materiallari va metodik resurslar
           </h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-white/78 md:text-base">
             Tasdiqlangan materiallar, moslashtirish qaydlari, rubrikalar, xavfsizlik eslatmalari

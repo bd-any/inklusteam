@@ -46,40 +46,40 @@
   --app-safe-bottom: var(--safe-area-bottom);
   --app-safe-left: var(--safe-area-left);
   --app-height: 100dvh;
-  --background: #f6fafb;
-  --foreground: #092034;
+  --background: #fffaf2;
+  --foreground: #24160a;
   --card: #ffffff;
-  --card-foreground: #092034;
-  --muted: #eaf4f5;
-  --muted-foreground: #4f6876;
-  --border: #cfe2e6;
-  --input: #d7e8eb;
-  --primary: #092034;
+  --card-foreground: #24160a;
+  --muted: #fff0d7;
+  --muted-foreground: #765433;
+  --border: #f0d6ad;
+  --input: #f3d9b1;
+  --primary: #c95f10;
   --primary-foreground: #ffffff;
   --secondary: #ffffff;
-  --secondary-foreground: #092034;
-  --accent: #0f9aa8;
-  --accent-foreground: #f8fdff;
-  --success: #0f766e;
+  --secondary-foreground: #24160a;
+  --accent: #f59e0b;
+  --accent-foreground: #271607;
+  --success: #16803c;
   --danger: #b4233a;
-  --warning: #a15c07;
+  --warning: #b45309;
 }
 
 .dark {
-  --background: #061722;
-  --foreground: #ecf4fb;
-  --card: #0b2531;
-  --card-foreground: #ecf4fb;
-  --muted: #12313d;
-  --muted-foreground: #9fbbc5;
-  --border: #244a55;
-  --input: #153a45;
-  --primary: #dcecff;
-  --primary-foreground: #071426;
-  --secondary: #092034;
+  --background: #160d06;
+  --foreground: #fff7ed;
+  --card: #211308;
+  --card-foreground: #fff7ed;
+  --muted: #34200f;
+  --muted-foreground: #e8c49a;
+  --border: #5a3412;
+  --input: #3c250f;
+  --primary: #f59e0b;
+  --primary-foreground: #241204;
+  --secondary: #231508;
   --secondary-foreground: #ffffff;
-  --accent: #49c7d5;
-  --accent-foreground: #f2f7fb;
+  --accent: #fbbf24;
+  --accent-foreground: #241204;
   --success: #4ade80;
   --danger: #fb7185;
   --warning: #fbbf24;
@@ -96,7 +96,7 @@ html {
 }
 
 body {
-  background: linear-gradient(180deg, #ffffff 0%, var(--background) 46%, #e9f6f7 100%);
+  background: linear-gradient(180deg, #ffffff 0%, var(--background) 46%, #fff1d6 100%);
   color: var(--foreground);
   font-family: var(--font-manrope), sans-serif;
   min-height: var(--app-height, 100dvh);
@@ -105,7 +105,7 @@ body {
 }
 
 .dark body {
-  background: linear-gradient(180deg, #06101f 0%, var(--background) 100%);
+  background: linear-gradient(180deg, #0d0703 0%, var(--background) 100%);
 }
 
 a {
@@ -175,5 +175,5 @@ textarea {
 }
 
 ::selection {
-  background: rgba(79, 127, 168, 0.22);
+  background: rgba(245, 158, 11, 0.28);
 }

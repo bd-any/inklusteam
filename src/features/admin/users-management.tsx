@@ -30,15 +30,13 @@ import {
 } from "@/lib/validators/forms";
 
 const roleLabels = {
+  admin: "Admin",
   student: "Talaba",
   teacher: "O'qituvchi",
-  methodist: "Metodist",
-  expert: "Ekspert",
-  moderator: "Moderator",
 } as const;
 
 function generateTemporaryPassword() {
-  return `Inklu${Math.random().toString(36).slice(2, 8)}!23`;
+  return `Method${Math.random().toString(36).slice(2, 8)}!23`;
 }
 
 export function UsersManagement() {
@@ -177,9 +175,6 @@ export function UsersManagement() {
                       <SelectContent>
                         <SelectItem value="student">Talaba</SelectItem>
                         <SelectItem value="teacher">O'qituvchi</SelectItem>
-                        <SelectItem value="methodist">Metodist</SelectItem>
-                        <SelectItem value="expert">Ekspert</SelectItem>
-                        <SelectItem value="moderator">Moderator</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -234,9 +229,13 @@ export function UsersManagement() {
                       <p className="text-muted-foreground">{user.email}</p>
                     </td>
                     <td className="py-4 pr-4">
-                      <Badge variant="primary">
-                        {roleLabels[user.role as keyof typeof roleLabels] ?? user.role}
-                      </Badge>
+                      {user.inactiveRole ? (
+                        <Badge variant="warning">Bu rol tizimda faol emas</Badge>
+                      ) : (
+                        <Badge variant="primary">
+                          {roleLabels[user.role as keyof typeof roleLabels] ?? user.role}
+                        </Badge>
+                      )}
                     </td>
                     <td className="py-4 pr-4">
                       <Badge variant={user.isActive === false ? "warning" : "success"}>

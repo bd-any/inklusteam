@@ -8,7 +8,7 @@ export default function StudentPortfolioPage() {
       <PageHeader
         eyebrow="Portfolio"
         title="Laboratoriya, metodik loyiha va refleksiyalar"
-        description="Virtual lab natijalari, personal xaritalar, topshiriqlar, AI feedback tarixi va o'qituvchi/ekspert izohlari jamlanadi."
+        description="Topshiriqlar, test natijalari, AI feedback tarixi va o'qituvchi izohlari jamlanadi."
       />
       <Card>
         <CardContent className="p-8">

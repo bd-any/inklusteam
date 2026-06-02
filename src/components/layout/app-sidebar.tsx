@@ -8,12 +8,8 @@ import { cn } from "@/lib/utils";
 import type { NavigationItem, Role } from "@/types";
 
 const roleLabels: Record<Role, string> = {
-  guest: "MEHMON",
   student: "TALABA",
   teacher: "O'QITUVCHI",
-  methodist: "METODIST",
-  expert: "EKSPERT",
-  moderator: "MODERATOR",
   admin: "ADMIN",
 };
 
@@ -29,13 +25,13 @@ export function AppSidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full flex-col rounded-lg border border-border/80 bg-card/95 p-4 shadow-card backdrop-blur">
+    <aside className="flex h-full flex-col border-r border-border/80 bg-card/98 p-4 shadow-card backdrop-blur">
       <div className="space-y-3 border-b border-border pb-4">
         <Badge variant="primary">{roleLabels[role]}</Badge>
         <div>
           <p className="text-lg font-semibold tracking-tight">InkluSteam.uz</p>
           <p className="text-sm text-muted-foreground">
-            Inklyuziv STEAM fizika paneli
+            Raqamli ta'lim paneli
           </p>
         </div>
       </div>

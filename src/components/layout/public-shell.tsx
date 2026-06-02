@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Atom, Menu, X } from "lucide-react";
+import { GraduationCap, Menu, X, Atom } from "lucide-react";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const dashboardHref = user ? dashboardHomeByRole[user.role] : "/login";
+  const dashboardHref = user ? dashboardHomeByRole[user.role] ?? "/login" : "/login";
   const isActiveLink = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
@@ -62,10 +62,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
           <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <ThemeToggle />
-            <Button asChild className="hidden h-10 whitespace-nowrap px-4 sm:inline-flex" variant="outline">
-              <Link href="/courses">Demo modul</Link>
-            </Button>
-            <Button className="h-10 whitespace-nowrap px-4">
+            <Button asChild className="h-10 whitespace-nowrap px-4">
               <Link href={dashboardHref}>{user ? "Panel" : "Kirish"}</Link>
             </Button>
             <Button

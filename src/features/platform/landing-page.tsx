@@ -225,12 +225,12 @@ export function LandingPage() {
         <section className="mx-auto max-w-7xl space-y-8 px-4 pb-14 md:px-6">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-3">
-              <p className="text-sm font-semibold uppercase text-accent">Modullar</p>
+              <p className="text-sm font-semibold uppercase text-accent">FIZIKA MODULLARI</p>
               <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                Ochiq katalogdan boshlang
+                Virtual laboratoriyalardan boshlang
               </h2>
               <p className="text-sm leading-7 text-muted-foreground md:text-base">
-                Ro'yxatdan o'tgach talabalar darslar, topshiriqlar, testlar, AI yordamchi va portfolio oqimiga o'tadi.
+                Platformada fizika mavzulari nazariy izoh, virtual tajriba, topshiriq, test va metodik tahlil bilan birgalikda beriladi. Har bir modul talabaning amaliy faoliyati va kompetensiya rivojlanishi bilan bog‘lanadi.
               </p>
             </div>
             <Button asChild variant="outline">

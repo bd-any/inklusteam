@@ -52,8 +52,8 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div style={{ fontSize: "66px", lineHeight: 1.05, fontWeight: 800, maxWidth: "900px" }}>
-            
-Inklyuziv STEAM fizika platformasi
+
+            Bo‘lajak o‘qituvchilar uchun inklyuziv STEAM muhit
           </div>
           <div style={{ fontSize: "28px", lineHeight: 1.4, color: "rgba(255,255,255,0.82)", maxWidth: "920px" }}>
             Kurslar, modullar, testlar, topshiriqlar, portfolio, hisobotlar va AI yordamchi bilan InkluSteam.uz.

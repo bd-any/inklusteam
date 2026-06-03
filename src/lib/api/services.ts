@@ -34,6 +34,8 @@ import type {
   TeacherAiOutput,
   TeacherDashboardData,
   User,
+  LabSubmission,
+  VirtualLab,
 } from "@/types";
 import type {
   AiCourseBuilderValues,
@@ -320,6 +322,7 @@ interface RawCourseTest {
   id?: string;
   courseId: string;
   moduleId?: string;
+  labId?: string;
   title: string;
   description?: string;
   durationMinutes?: number;
@@ -429,6 +432,58 @@ function mapUser(raw: RawUser): User {
     isActive: raw.isActive,
     inactiveRole,
   };
+}
+
+interface RawLabFormula {
+  label: string;
+  expression: string;
+  description?: string;
+}
+
+interface RawLabSubmission {
+  _id?: string;
+  id?: string;
+  labId: string;
+  studentId: string;
+  groupId?: string;
+  inputValues?: Record<string, unknown>;
+  calculatedValues?: Record<string, unknown>;
+  resultTable?: unknown[];
+  conclusion?: string;
+  status: LabSubmission["status"];
+  teacherComment?: string;
+  score?: number;
+  submittedAt?: string;
+  checkedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface RawVirtualLab {
+  _id?: string;
+  id?: string;
+  courseId?: string;
+  moduleId?: string;
+  linkedTestId?: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  goal: string;
+  equipment?: string[];
+  theory?: string[];
+  formulas?: RawLabFormula[];
+  safetyNotes?: string[];
+  procedureSteps?: string[];
+  controlQuestions?: string[];
+  simulationType: string;
+  parametersSchema?: Record<string, unknown>;
+  resultSchema?: Record<string, unknown>;
+  defaultValues?: Record<string, unknown>;
+  isPublished?: boolean;
+  latestSubmission?: RawLabSubmission;
+  studentStatus?: VirtualLab["studentStatus"];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 function formatBytes(size = 0) {
@@ -770,6 +825,7 @@ function mapCourseTest(raw: RawCourseTest): CourseTest {
     id: extractId(raw),
     courseId: raw.courseId,
     moduleId: raw.moduleId,
+    labId: raw.labId,
     title: raw.title,
     description: raw.description ?? "",
     durationMinutes: raw.durationMinutes ?? 20,
@@ -795,6 +851,54 @@ function mapCourseTest(raw: RawCourseTest): CourseTest {
             : undefined,
         }
       : undefined,
+  };
+}
+
+function mapLabSubmission(raw: RawLabSubmission): LabSubmission {
+  return {
+    id: extractId(raw),
+    labId: raw.labId,
+    studentId: raw.studentId,
+    groupId: raw.groupId,
+    inputValues: raw.inputValues ?? {},
+    calculatedValues: raw.calculatedValues ?? {},
+    resultTable: raw.resultTable ?? [],
+    conclusion: raw.conclusion,
+    status: raw.status,
+    teacherComment: raw.teacherComment,
+    score: raw.score,
+    submittedAt: raw.submittedAt,
+    checkedAt: raw.checkedAt,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+  };
+}
+
+function mapVirtualLab(raw: RawVirtualLab): VirtualLab {
+  return {
+    id: extractId(raw),
+    courseId: raw.courseId,
+    moduleId: raw.moduleId,
+    linkedTestId: raw.linkedTestId,
+    title: raw.title,
+    slug: raw.slug,
+    shortDescription: raw.shortDescription,
+    goal: raw.goal,
+    equipment: raw.equipment ?? [],
+    theory: raw.theory ?? [],
+    formulas: raw.formulas ?? [],
+    safetyNotes: raw.safetyNotes ?? [],
+    procedureSteps: raw.procedureSteps ?? [],
+    controlQuestions: raw.controlQuestions ?? [],
+    simulationType: raw.simulationType,
+    parametersSchema: raw.parametersSchema ?? {},
+    resultSchema: raw.resultSchema ?? {},
+    defaultValues: raw.defaultValues ?? {},
+    isPublished: raw.isPublished ?? true,
+    latestSubmission: raw.latestSubmission ? mapLabSubmission(raw.latestSubmission) : undefined,
+    studentStatus: raw.studentStatus ?? raw.latestSubmission?.status ?? "not_started",
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
   };
 }
 
@@ -3122,6 +3226,87 @@ export const publicService = {
 };
 
 export const labsService = {
+  async getLabs() {
+    const payload = await apiRequest<RawVirtualLab[]>("/labs");
+    return payload.map(mapVirtualLab);
+  },
+
+  async getLab(slugOrId: string) {
+    const payload = await apiRequest<RawVirtualLab>(`/labs/${slugOrId}`);
+    return mapVirtualLab(payload);
+  },
+
+  async saveSubmission(
+    slugOrId: string,
+    values: {
+      inputValues: Record<string, unknown>;
+      calculatedValues: Record<string, unknown>;
+      resultTable: unknown[];
+      conclusion?: string;
+    },
+  ) {
+    const payload = await apiRequest<RawLabSubmission>(`/labs/${slugOrId}/submissions`, {
+      method: "POST",
+      body: JSON.stringify({
+        ...values,
+        status: "in_progress",
+      }),
+    });
+
+    return mapLabSubmission(payload);
+  },
+
+  async submitVirtualLab(
+    slugOrId: string,
+    values: {
+      inputValues: Record<string, unknown>;
+      calculatedValues: Record<string, unknown>;
+      resultTable: unknown[];
+      conclusion: string;
+    },
+  ) {
+    const payload = await apiRequest<RawLabSubmission>(`/labs/${slugOrId}/submissions`, {
+      method: "POST",
+      body: JSON.stringify({
+        ...values,
+        status: "submitted",
+      }),
+    });
+
+    return mapLabSubmission(payload);
+  },
+
+  async listMySubmissions() {
+    const payload = await apiRequest<RawLabSubmission[]>("/labs/my/submissions");
+    return payload.map(mapLabSubmission);
+  },
+
+  async listLabSubmissions(slugOrId: string) {
+    const payload = await apiRequest<RawLabSubmission[]>(`/labs/${slugOrId}/submissions`);
+    return payload.map(mapLabSubmission);
+  },
+
+  async reviewSubmission(
+    id: string,
+    values: { score?: number; teacherComment?: string; status?: string },
+  ) {
+    const payload = await apiRequest<RawLabSubmission>(`/labs/submissions/${id}/review`, {
+      method: "PATCH",
+      body: JSON.stringify(values),
+    });
+
+    return mapLabSubmission(payload);
+  },
+
+  async linkTest(slugOrId: string, linkedTestId?: string) {
+    const payload = await apiRequest<RawVirtualLab>(`/labs/${slugOrId}/link-test`, {
+      method: "PATCH",
+      body: JSON.stringify({ linkedTestId }),
+    });
+
+    return mapVirtualLab(payload);
+  },
+
   async submit(values: {
     title: string;
     labType: string;

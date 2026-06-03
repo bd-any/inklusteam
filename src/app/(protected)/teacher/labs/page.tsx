@@ -1,5 +1,5 @@
-import { TeacherLabsReview } from "@/features/teacher/teacher-labs-review";
+import { TeacherLabs } from "@/features/labs/teacher-labs";
 
 export default function TeacherLabsPage() {
-  return <TeacherLabsReview />;
+  return <TeacherLabs />;
 }

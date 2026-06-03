@@ -439,6 +439,7 @@ export interface CourseTest {
   id: string;
   courseId: string;
   moduleId?: string;
+  labId?: string;
   courseTitle?: string;
   moduleTitle?: string;
   subject?: string;
@@ -454,6 +455,63 @@ export interface CourseTest {
   questionCount: number;
   questions: TestQuestion[];
   studentState?: TestStudentState;
+}
+
+export type LabSubmissionStatus =
+  | "not_started"
+  | "in_progress"
+  | "submitted"
+  | "reviewed"
+  | "needs_revision";
+
+export interface LabFormula {
+  label: string;
+  expression: string;
+  description?: string;
+}
+
+export interface LabSubmission {
+  id: string;
+  labId: string;
+  studentId: string;
+  groupId?: string;
+  inputValues: Record<string, unknown>;
+  calculatedValues: Record<string, unknown>;
+  resultTable: unknown[];
+  conclusion?: string;
+  status: Exclude<LabSubmissionStatus, "not_started">;
+  teacherComment?: string;
+  score?: number;
+  submittedAt?: string;
+  checkedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface VirtualLab {
+  id: string;
+  courseId?: string;
+  moduleId?: string;
+  linkedTestId?: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  goal: string;
+  equipment: string[];
+  theory: string[];
+  formulas: LabFormula[];
+  safetyNotes: string[];
+  procedureSteps: string[];
+  controlQuestions: string[];
+  simulationType: string;
+  parametersSchema: Record<string, unknown>;
+  resultSchema: Record<string, unknown>;
+  defaultValues: Record<string, unknown>;
+  isPublished: boolean;
+  latestSubmission?: LabSubmission;
+  studentStatus: LabSubmissionStatus;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AiGeneratedTestDraft {

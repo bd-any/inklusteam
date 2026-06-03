@@ -25,45 +25,45 @@ import { publicService } from "@/lib/api/services";
 const audience = [
   {
     title: "Talabalar",
-    text: "Mavzuni o'qiydi, materialni ko'radi, test va topshiriqlarni bajaradi, natijasini kuzatadi.",
+    text: "Fizika modullarini o‘rganadi, virtual laboratoriyalarni bajaradi, topshiriqlarni moslashtiradi va o‘z portfolio natijalarini yig‘ib boradi.",
     icon: GraduationCap,
   },
   {
     title: "O'qituvchilar",
-    text: "Kurs, modul, dars, test va topshiriqlarni bir joyda yuritadi, guruhlar bo'yicha rivojlanishni ko'radi.",
+    text: "Mavzu, laboratoriya, test, rubrika va metodik topshiriqlarni yaratadi. Talabalarning ishlari, monitoringi va kompetensiya rivojlanishini kuzatadi.",
     icon: BookOpen,
   },
   {
     title: "Administratorlar",
-    text: "Foydalanuvchilar, kurslar, AI sozlamalari, hisobotlar, bildirishnomalar va xavfsizlikni boshqaradi.",
+    text: "Foydalanuvchilar, guruhlar, modullar, laboratoriyalar va umumiy hisobotlarni boshqaradi. Platformaning barqaror ishlashini nazorat qiladi.",
     icon: Users,
   },
 ];
 
 const simplifications = [
-  "Kurs va modullarni tartibli yuritish",
-  "Dars materiallarini bitta joyda saqlash",
-  "Test va topshiriqlarni boshqarish",
-  "Talaba natijalarini kuzatish",
-  "Portfolio va kompetensiya rivojlanishini ko'rish",
-  "AI yordamida metodik kontent tayyorlash",
+  "Fizika modullarini tartibli yuritish",
+  "Virtual laboratoriyalarni bajarish",
+  "Inklyuziv topshiriqlarni moslashtirish",
+  "Qisqa intervalli monitoring olib borish",
+  "Personal xarita va portfolio shakllantirish",
+  "AI yordamida metodik material tayyorlash",
 ];
 
 const learningFlow = [
-  "O'qituvchi kurs yaratadi",
-  "Dars va materiallarni joylaydi",
-  "Talaba o'qiydi, test va topshiriq bajaradi",
-  "Natijalar va kompetensiya xaritasi shakllanadi",
+  "O‘qituvchi fizika modulini yaratadi",
+  "Laboratoriya, topshiriq va rubrikani joylaydi",
+  "Talaba tajribani bajaradi va natijani topshiradi",
+  "Monitoring, portfolio va kompetensiya xaritasi shakllanadi",
 ];
 
 const capabilities = [
-  { title: "Elektron kurslar", icon: FolderKanban },
-  { title: "Modullar va darslar", icon: Layers3 },
+  { title: "Fizika modullari", icon: FolderKanban },
+  { title: "Virtual laboratoriyalar", icon: Layers3 },
   { title: "Testlar", icon: ClipboardCheck },
-  { title: "Topshiriqlar", icon: CheckCircle2 },
-  { title: "Portfolio", icon: FolderKanban },
+  { title: "Moslashtirilgan topshiriqlar", icon: CheckCircle2 },
+  { title: "Personal xarita", icon: FolderKanban },
   { title: "Kompetensiya xaritasi", icon: BarChart3 },
-  { title: "Hisobotlar", icon: BarChart3 },
+  { title: "Monitoring va hisobotlar", icon: BarChart3 },
   { title: "AI yordamchi", icon: Bot },
 ];
 
@@ -89,15 +89,15 @@ export function LandingPage() {
           <div className="mx-auto flex min-h-[calc(100svh-112px)] max-w-7xl items-center px-4 py-14 md:px-6 lg:py-20">
             <div className="max-w-3xl space-y-7">
               <Badge className="border-white/15 bg-white/10 text-white" variant="neutral">
-                
-Inklyuziv STEAM fizika platformasi
+
+                Bo‘lajak o‘qituvchilar uchun inklyuziv STEAM muhit
               </Badge>
               <div className="space-y-4">
                 <h1 className="text-5xl font-semibold leading-tight md:text-7xl">
                   InkluSteam.uz
                 </h1>
                 <p className="max-w-2xl text-base leading-7 text-white/86 md:text-xl">
-                  Fizika modullari, virtual laboratoriyalar, AI yordamchi, personal xarita, qisqa monitoring, portfolio va hisobotlarni birlashtirgan adaptiv raqamli muhit.
+                  Fizika mavzularini virtual laboratoriya, moslashtirilgan topshiriq, personal xarita, monitoring va AI-yordamchi orqali o‘rganish hamda loyihalash uchun raqamli platforma.
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -120,7 +120,7 @@ Inklyuziv STEAM fizika platformasi
                 </Button>
               </div>
               <div className="flex flex-wrap gap-3 text-sm text-white/90">
-                {["Kurslar", "Topshiriqlar", "Hisobotlar", "AI yordamchi"].map((item) => (
+                {["Virtual laboratoriyalar", "Personal xarita", "Monitoring", "AI-yordamchi"].map((item) => (
                   <span className="rounded-full border border-white/16 bg-white/10 px-4 py-2 backdrop-blur" key={item}>
                     {item}
                   </span>
@@ -135,7 +135,7 @@ Inklyuziv STEAM fizika platformasi
             <div className="max-w-2xl space-y-3">
               <p className="text-sm font-semibold uppercase text-accent">Platforma kimlar uchun?</p>
               <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                Uchta asosiy foydalanuvchi uchun aniq va sodda ish oqimi
+                Fizika ta’limini inklyuziv STEAM yondashuvi bilan tashkil etish
               </h2>
             </div>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -156,13 +156,12 @@ Inklyuziv STEAM fizika platformasi
 
         <section className="mx-auto grid max-w-7xl gap-8 px-4 py-14 md:px-6 xl:grid-cols-[0.9fr_1.1fr]">
           <div className="space-y-4">
-            <p className="text-sm font-semibold uppercase text-accent">InkluSteam.uz nimani osonlashtiradi?</p>
+            <p className="text-sm font-semibold uppercase text-accent">InkluSteam.uz NIMANI HAL QILADI</p>
             <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-              O'quv jarayoni tarqoq fayllar va qo'lda yuritiladigan ro'yxatlarga bog'lanib qolmaydi
+              Fizika laboratoriyalari va metodik topshiriqlar bir tizimda jamlanadi
             </h2>
             <p className="text-sm leading-7 text-muted-foreground md:text-base">
-              Platforma dars tayyorlash, material ulashish, baholash va natijalarni kuzatishni bitta mantiqiy oqimga yig'adi.
-              O'qituvchi vaqtini ko'proq dars sifatiga, talaba esa mavzuni tushunishga sarflaydi.
+              Platforma bo‘lajak o‘qituvchilarga fizika mavzularini shunchaki o‘qish emas, balki ularni inklyuziv ta’limga moslab loyihalash imkonini beradi. Har bir mavzu laboratoriya, topshiriq, baholash mezoni, monitoring va metodik izoh bilan bog‘lanadi.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -178,13 +177,12 @@ Inklyuziv STEAM fizika platformasi
         <section className="bg-[#2a1908] text-white">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 md:px-6 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="space-y-4">
-              <p className="text-sm font-semibold uppercase text-amber-300">O'quv jarayoni qanday ishlaydi?</p>
+              <p className="text-sm font-semibold uppercase text-amber-300">O‘QUV JARAYONI QANDAY TASHKIL ETILADI?</p>
               <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                Kursdan natijagacha bo'lgan yo'l tushunarli
+                Mavzudan laboratoriyagacha bo‘lgan yo‘l aniq ko‘rinadi
               </h2>
               <p className="text-sm leading-7 text-white/76 md:text-base">
-                Har bir bosqich keyingisiga ulanadi: kurs tuziladi, materiallar joylanadi,
-                talaba ishlaydi, tizim esa natija va rivojlanish izlarini yig'ib boradi.
+                Talaba mavzuni o‘rganadi, virtual tajribani bajaradi, natijani tahlil qiladi va inklyuziv moslashtirish bo‘yicha metodik yechim ishlab chiqadi. O‘qituvchi esa jarayonni baholaydi va rivojlanish dinamikasini kuzatadi.
               </p>
             </div>
             <div className="grid gap-3">
@@ -204,13 +202,13 @@ Inklyuziv STEAM fizika platformasi
           <Card>
             <CardHeader>
               <Bot className="h-7 w-7 text-accent" />
-              <CardTitle>AI yordamchi nima qiladi?</CardTitle>
+              <CardTitle>AI-yordamchi qanday yordam beradi?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-              <p>O'qituvchiga dars rejasi, test savollari, topshiriq matni va metodik tavsiyalar tayyorlashda yordam beradi.</p>
-              <p>Talabaga mavzuni sodda tushuntirish, qiyin joyni qayta izohlash va yo'naltiruvchi maslahat berish uchun ishlatiladi.</p>
+              <p>AI-yordamchi fizika mavzusini tushuntirish, laboratoriya yo‘riqnomasini tayyorlash, test va rubrika loyihasini tuzish, topshiriqni inklyuziv ehtiyojga moslashtirish bo‘yicha taklif beradi.</p>
+              {/* <p>Talabaga mavzuni sodda tushuntirish, qiyin joyni qayta izohlash va yo'naltiruvchi maslahat berish uchun ishlatiladi.</p> */}
               <p className="rounded-lg border border-accent/30 bg-accent/10 p-3 text-foreground">
-                Yakuniy bahoni AI emas, o'qituvchi tasdiqlaydi.
+                AI yakuniy baho qo‘ymaydi. Natija va xulosa o‘qituvchi tomonidan tekshiriladi va tasdiqlanadi.
               </p>
             </CardContent>
           </Card>

@@ -26,13 +26,13 @@ export const dashboardHomeByRole: Record<Role, string> = {
 };
 
 export const publicLinks = [
-  { title: "Modullar", href: "/courses" },
+  { title: "Fizika modullari", href: "/courses" },
 ];
 
 export const studentNavigation: NavigationItem[] = [
   { title: "Bosh sahifa", href: "/student/dashboard", icon: Home },
   { title: "Modullar", href: "/student/courses", icon: BookOpen },
-  { title: "Virtual laboratoriya", href: "/student/virtual-lab", icon: Microscope },
+  { title: "Virtual laboratoriya", href: "/student/labs", icon: Microscope },
   { title: "Topshiriqlar", href: "/student/assignments", icon: ClipboardCheck },
   { title: "Mikro-quizlar", href: "/student/tests", icon: Activity },
   { title: "Kompetensiya xaritasi", href: "/student/personal-map", icon: BarChart3 },

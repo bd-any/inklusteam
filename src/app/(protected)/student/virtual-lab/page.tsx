@@ -1,5 +1,5 @@
-import { VirtualLabContent } from "@/features/platform/virtual-lab-page";
+import { redirect } from "next/navigation";
 
 export default function StudentVirtualLabPage() {
-  return <VirtualLabContent />;
+  redirect("/student/labs");
 }

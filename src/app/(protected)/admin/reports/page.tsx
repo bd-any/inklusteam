@@ -44,24 +44,6 @@ export default function AdminReportsPage() {
           </Card>
         ))}
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Mavjud hisobot turlari</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {reports.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {reports.map((item) => (
-                <div className="rounded-lg border border-border bg-muted/50 p-4 text-sm font-medium" key={String(item)}>
-                  {String(item)}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState embedded title="Hisobotlar tayyorlanmoqda" description="Server hisobot turlarini qaytarganda shu yerda ko'rinadi." />
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

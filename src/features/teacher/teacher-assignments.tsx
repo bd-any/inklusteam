@@ -81,11 +81,6 @@ export function TeacherAssignments() {
         }
       />
 
-      <div className="rounded-2xl border border-border/70 bg-muted/50 p-4 text-sm text-muted-foreground">
-        Joriy backendda test obyektlari assignment endpointlari orqali yuritiladi. Shu sababli
-        bu sahifa baholashlarni yaratadi va AI quiz draftlari alohida yordamchi orqali tayyorlanadi.
-      </div>
-
       <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
         <Card>
           <CardHeader>

@@ -28,7 +28,7 @@ export function TeacherLabsReview({ mode = "labs" }: { mode?: "labs" | "portfoli
       />
       <Card>
         <CardHeader>
-          <CardTitle>{mode === "labs" ? "Lab submissions" : "Portfolio items"}</CardTitle>
+          <CardTitle>{mode === "labs" ? "Laboratoriya materiallari" : "Portfel elementlari"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {query.data?.length ? (

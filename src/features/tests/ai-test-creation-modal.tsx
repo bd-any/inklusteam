@@ -115,6 +115,7 @@ export function AiTestCreationModal({
   );
 
   const generateMutation = useMutation({
+    retry: false,
     mutationFn: () =>
       teacherService.generateAiTestDraft({
         courseId: values.courseId,
@@ -129,7 +130,7 @@ export function AiTestCreationModal({
       setValues((current) => ({
         ...current,
         title: draft.title,
-        description: draft.description,
+        description: draft.description ?? current.description,
       }));
       setDraftQuestions(
         draft.questions.map((question, index) => ({
@@ -152,6 +153,7 @@ export function AiTestCreationModal({
   });
 
   const createMutation = useMutation({
+    retry: false,
     mutationFn: () =>
       teacherService.createTest(
         {
@@ -634,8 +636,9 @@ export function AiTestCreationModal({
                 Bekor qilish
               </Button>
               <Button
+                disabled={generateMutation.isPending}
                 onClick={() => {
-                  if (!validateBeforeGenerate()) {
+                  if (generateMutation.isPending || !validateBeforeGenerate()) {
                     return;
                   }
                   setStep("generating");

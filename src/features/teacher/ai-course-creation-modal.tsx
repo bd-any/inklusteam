@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -34,17 +34,7 @@ function uniqueMessages(items: string[]) {
   return Array.from(new Set(items.filter(Boolean)));
 }
 
-function resetGeneratedTopic(topic: AiCourseDraftTopic): AiCourseDraftTopic {
-  return {
-    ...topic,
-    content: undefined,
-    homework: undefined,
-    test: null,
-    warnings: [],
-    generationState: "idle",
-    generationError: undefined,
-  };
-}
+
 
 function ProgressPane({
   title,
@@ -98,6 +88,8 @@ export function AiCourseCreationModal({
   const [warnings, setWarnings] = useState<string[]>([]);
   const [reviewError, setReviewError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const busy = useRef(false);
+  const saveRequest = useRef<{ key: string; id: string } | null>(null);
 
   const form = useForm<AiCourseBuilderValues>({
     resolver: zodResolver(aiCourseBuilderSchema),
@@ -124,6 +116,7 @@ export function AiCourseCreationModal({
       setWarnings([]);
       setReviewError("");
       setIsCreating(false);
+      saveRequest.current = null;
       form.reset({
         courseTitle: "",
         subject: "",
@@ -145,6 +138,7 @@ export function AiCourseCreationModal({
   }, [form, open]);
 
   const planMutation = useMutation({
+    retry: false,
     mutationFn: (values: AiCourseBuilderValues) => teacherService.generateAiCoursePlan(values),
     onSuccess: (plan) => {
       setDraftTopics(
@@ -173,7 +167,7 @@ export function AiCourseCreationModal({
   );
 
   const generatedSelectedCount = useMemo(
-    () => selectedTopics.filter((topic) => topic.content?.trim()).length,
+    () => selectedTopics.filter((topic) => topic.generationState === "done").length,
     [selectedTopics],
   );
 
@@ -186,7 +180,22 @@ export function AiCourseCreationModal({
     );
   }
 
+  function updateTestQuestion(
+    topicId: string,
+    index: number,
+    update: (question: NonNullable<AiCourseDraftTopic["test"]>["questions"][number]) =>
+      NonNullable<AiCourseDraftTopic["test"]>["questions"][number],
+  ) {
+    updateTopic(topicId, (item) => item.test ? {
+      ...item,
+      test: { ...item.test, questions: item.test.questions.map((question, current) =>
+        current === index ? update(question) : question) },
+    } : item);
+  }
+
   async function handlePlan(values: AiCourseBuilderValues) {
+    if (busy.current) return;
+    busy.current = true;
     setReviewError("");
     setWarnings([]);
     setProgressTitle("AI kurs rejasini tayyorlamoqda");
@@ -196,31 +205,39 @@ export function AiCourseCreationModal({
     setProgressStatusLabel("Mavzu rejasi tayyor bo'lgach ko'rib chiqish bosqichi ochiladi.");
     setProgress(null);
     setStep("planning");
-    await planMutation.mutateAsync(values);
+    try {
+      await planMutation.mutateAsync(values);
+    } catch {
+      // The mutation restores the form and displays the error.
+    } finally {
+      busy.current = false;
+    }
   }
 
-  async function handleCreate() {
+  async function handleCreate(save: boolean) {
+    if (busy.current) return;
     const values = form.getValues();
     if (!selectedTopics.length) {
       toast.error("Kamida bitta mavzuni tanlang");
       return;
     }
 
+    busy.current = true;
     setIsCreating(true);
     setWarnings([]);
     setReviewError("");
     setStep("creating");
 
     let workingTopics = draftTopics.map((topic) => ({ ...topic }));
-    const totalSteps = selectedTopics.length + 1;
-    let completedSteps = selectedTopics.filter((topic) => topic.content?.trim()).length;
-    setProgress(Math.round((completedSteps / totalSteps) * 100));
+    const totalSteps = save ? 1 : selectedTopics.length;
+    let completedSteps = selectedTopics.filter((topic) => topic.generationState === "done").length;
+    setProgress(save ? null : Math.round((completedSteps / totalSteps) * 100));
 
     try {
-      for (const topic of selectedTopics) {
+      for (const topic of save ? [] : selectedTopics) {
         const currentTopic = workingTopics.find((item) => item.id === topic.id);
 
-        if (!currentTopic || currentTopic.content?.trim()) {
+        if (!currentTopic || currentTopic.generationState === "done") {
           continue;
         }
 
@@ -286,16 +303,22 @@ export function AiCourseCreationModal({
         }
       }
 
+      if (!save) {
+        setProgress(100);
+        setStep("review");
+        return;
+      }
+
       setProgressTitle("Kurs tizimga saqlanmoqda");
       setProgressDescription(
         "Tayyorlangan mavzular real kurs, dars va test entity sifatida bazaga yozilmoqda.",
       );
       setProgressStatusLabel("So'nggi saqlash bosqichi");
 
-      const saveResult = await teacherService.saveAiCourse(
-        values,
-        workingTopics.filter((topic) => topic.selected),
-      );
+      const chosen = workingTopics.filter((topic) => topic.selected);
+      const key = JSON.stringify({ values, chosen });
+      if (saveRequest.current?.key !== key) saveRequest.current = { key, id: crypto.randomUUID() };
+      const saveResult = await teacherService.saveAiCourse(values, chosen, saveRequest.current.id);
 
       setCreatedCourseId(saveResult.courseId);
       setWarnings(
@@ -320,6 +343,7 @@ export function AiCourseCreationModal({
         error instanceof Error ? error.message : "AI dars yaratilmadi",
       );
     } finally {
+      busy.current = false;
       setIsCreating(false);
     }
   }
@@ -562,7 +586,7 @@ export function AiCourseCreationModal({
                     <Input
                       onChange={(event) =>
                         updateTopic(topic.id, (item) => ({
-                          ...resetGeneratedTopic(item),
+                          ...item,
                           title: event.target.value,
                           selected: item.selected,
                         }))
@@ -577,7 +601,7 @@ export function AiCourseCreationModal({
                       className="min-h-28"
                       onChange={(event) =>
                         updateTopic(topic.id, (item) => ({
-                          ...resetGeneratedTopic(item),
+                          ...item,
                           description: event.target.value,
                           selected: item.selected,
                         }))
@@ -591,7 +615,7 @@ export function AiCourseCreationModal({
                     <Input
                       onChange={(event) =>
                         updateTopic(topic.id, (item) => ({
-                          ...resetGeneratedTopic(item),
+                          ...item,
                           keyConcepts: event.target.value
                             .split(",")
                             .map((value) => value.trim())
@@ -609,6 +633,58 @@ export function AiCourseCreationModal({
                       ))}
                     </div>
                   </div>
+
+                  {topic.generationState === "done" ? (
+                    <details className="space-y-3 rounded-lg border border-border p-3">
+                      <summary className="cursor-pointer text-sm font-medium">Dars va testni ko‘rish va tahrirlash</summary>
+                      <label className="block space-y-1 text-sm">
+                        Dars mazmuni
+                        <Textarea rows={8} value={topic.content ?? ""} onChange={(event) =>
+                          updateTopic(topic.id, (item) => ({ ...item, content: event.target.value }))} />
+                      </label>
+                      <label className="block space-y-1 text-sm">
+                        Uyga vazifa
+                        <Textarea value={topic.homework ?? ""} onChange={(event) =>
+                          updateTopic(topic.id, (item) => ({ ...item, homework: event.target.value }))} />
+                      </label>
+                      {topic.test ? (
+                        <div className="space-y-3">
+                          <label className="block space-y-1 text-sm">
+                            Test sarlavhasi
+                            <Input value={topic.test.title} onChange={(event) =>
+                              updateTopic(topic.id, (item) => item.test
+                                ? { ...item, test: { ...item.test, title: event.target.value } } : item)} />
+                          </label>
+                          {topic.test.questions.map((question, index) => (
+                            <fieldset className="space-y-2 rounded-lg border border-border p-3" key={index}>
+                              <legend className="px-1 text-sm font-medium">Savol {index + 1}</legend>
+                              <Textarea aria-label={`Savol ${index + 1}`} value={question.prompt} onChange={(event) =>
+                                updateTestQuestion(topic.id, index, (item) => ({ ...item, prompt: event.target.value }))} />
+                              {question.options.map((option) => (
+                                <Input key={option.key} aria-label={`${index + 1}-savol, ${option.key} varianti`} value={option.text}
+                                  onChange={(event) => updateTestQuestion(topic.id, index, (item) => ({
+                                    ...item, options: item.options.map((answer) => answer.key === option.key
+                                      ? { ...answer, text: event.target.value } : answer),
+                                  }))} />
+                              ))}
+                              <label className="block text-sm">
+                                To‘g‘ri javob
+                                <select className="ml-2 rounded border border-border bg-card p-1"
+                                  value={question.correctOption} onChange={(event) => {
+                                    const key = question.options.find((option) => option.key === event.target.value)?.key;
+                                    if (key) updateTestQuestion(topic.id, index, (item) => ({ ...item, correctOption: key }));
+                                  }}>
+                                  {question.options.map((option) => <option key={option.key}>{option.key}</option>)}
+                                </select>
+                              </label>
+                              <Textarea aria-label={`${index + 1}-savol izohi`} value={question.explanation ?? ""}
+                                onChange={(event) => updateTestQuestion(topic.id, index, (item) => ({ ...item, explanation: event.target.value }))} />
+                            </fieldset>
+                          ))}
+                        </div>
+                      ) : null}
+                    </details>
+                  ) : null}
 
                   {topic.warnings?.length ? (
                     <div className="rounded-lg border border-sky-400/35 bg-sky-50 p-3 text-sm text-slate-700 dark:border-sky-400/30 dark:bg-sky-950/30 dark:text-sky-100">
@@ -633,12 +709,12 @@ export function AiCourseCreationModal({
               </Button>
               <Button
                 disabled={!selectedTopics.length || isCreating}
-                onClick={() => void handleCreate()}
+                onClick={() => void handleCreate(generatedSelectedCount === selectedTopics.length)}
                 type="button"
               >
-                {reviewError
-                  ? "Qayta urinish va davom etish"
-                  : "Tasdiqlash va yaratish"}
+                {generatedSelectedCount === selectedTopics.length
+                  ? "Kursni saqlash"
+                  : reviewError ? "Qayta urinish" : "Dars mazmunini yaratish"}
               </Button>
             </div>
           </div>

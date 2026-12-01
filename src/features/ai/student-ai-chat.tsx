@@ -33,25 +33,59 @@ export function StudentAiChat({
   const [input, setInput] = useState("");
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["assistant-chat-thread", user?.id],
-    queryFn: () => sharedService.getAssistantThread(),
+  const [selected, setSelected] = useState<string | null>();
+  const submitting = useRef(false);
+  const chatsKey = ["assistant-chats", user?.id];
+  const usageKey = ["assistant-usage", user?.id];
+  const chats = useQuery({
+    queryKey: chatsKey,
+    queryFn: sharedService.listAssistantChats,
     enabled: Boolean(user?.id),
+  });
+  const usage = useQuery({
+    queryKey: usageKey,
+    queryFn: sharedService.getAssistantUsage,
+    enabled: Boolean(user?.id),
+    refetchInterval: 60_000,
+  });
+  const chatId = selected === undefined ? chats.data?.[0]?.id : selected;
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["assistant-chat-thread", user?.id, chatId],
+    queryFn: () => sharedService.getAssistantThread(chatId!),
+    enabled: Boolean(user?.id && chatId),
   });
 
   const askMutation = useMutation({
-    mutationFn: (prompt: string) =>
-      sharedService.sendAssistantMessage(prompt, data?.chatId),
-    onSuccess: (thread) => {
-      queryClient.setQueryData(["assistant-chat-thread", user?.id], thread);
-      setInput("");
+    retry: false,
+    mutationFn: async (prompt: string) => {
+      const id = chatId ?? await sharedService.createAssistantChat();
+      if (!chatId) {
+        setSelected(id);
+        void queryClient.invalidateQueries({ queryKey: chatsKey });
+      }
+      const messages = await sharedService.postAssistantMessage(prompt, id);
+      return { id, messages };
+    },
+    onSuccess: ({ id, messages }, prompt) => {
+      const threadKey = ["assistant-chat-thread", user?.id, id];
+      queryClient.setQueryData<typeof data>(threadKey, (current) => ({
+        chatId: id,
+        messages: [...(current?.messages ?? []).filter((message) =>
+          !messages.some((saved) => saved.id === message.id)), ...messages],
+      }));
+      setInput((current) => current === prompt ? "" : current);
+      void queryClient.invalidateQueries({ queryKey: threadKey });
+      void queryClient.invalidateQueries({ queryKey: chatsKey });
     },
     onError: (mutationError) => {
       toast.error(
-        mutationError instanceof Error
+        mutationError instanceof Error && mutationError.name !== "TimeoutError"
           ? mutationError.message
-          : "AI yordamchi bilan ulanishda xatolik yuz berdi",
+          : "AI yordamchi javob bermadi. Qayta urining.",
       );
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: usageKey });
     },
   });
 
@@ -76,14 +110,20 @@ export function StudentAiChat({
   );
 
   async function submitPrompt(prompt: string) {
-    if (!prompt.trim()) {
+    if (!prompt.trim() || submitting.current || usage.data?.remaining === 0 || chats.isLoading || isLoading) {
       return;
     }
-
-    await askMutation.mutateAsync(prompt);
+    submitting.current = true;
+    try {
+      await askMutation.mutateAsync(prompt);
+    } catch {
+      // The mutation displays the failure and preserves the draft.
+    } finally {
+      submitting.current = false;
+    }
   }
 
-  if (isLoading) {
+  if (chats.isLoading) {
     return <LoadingGrid count={1} />;
   }
 
@@ -94,6 +134,38 @@ export function StudentAiChat({
         title={title}
         description={description}
       />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button disabled={askMutation.isPending} onClick={() => setSelected(null)} type="button" variant="outline">
+          Yangi suhbat
+        </Button>
+        {chats.data?.length ? (
+          <select
+            aria-label="AI suhbatlari"
+            className="max-w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
+            disabled={askMutation.isPending}
+            onChange={(event) => setSelected(event.target.value || null)}
+            value={chatId ?? ""}
+          >
+            <option value="">Yangi suhbat</option>
+            {chatId && !chats.data.some((chat) => chat.id === chatId) ? <option value={chatId}>Joriy suhbat</option> : null}
+            {chats.data.map((chat) => <option key={chat.id} value={chat.id}>{chat.title}</option>)}
+          </select>
+        ) : null}
+        {chats.isError ? (
+          <Button onClick={() => void chats.refetch()} type="button" variant="outline">Suhbatlarni qayta yuklash</Button>
+        ) : null}
+        <div className="text-sm text-muted-foreground" aria-live="polite">
+          {usage.data ? (
+            <>
+              <p>Bugungi AI so‘rovlari: {usage.data.used} / {usage.data.limit}</p>
+              <p>Qolgan so‘rovlar: {usage.data.remaining}</p>
+              {usage.data.remaining === 0 ? <p>Bugungi AI yordamchi limitingiz tugadi. Ertaga qayta foydalanishingiz mumkin.</p> : null}
+            </>
+          ) : usage.isError ? (
+            <button type="button" onClick={() => void usage.refetch()}>AI limitini qayta yuklash</button>
+          ) : null}
+        </div>
+      </div>
       <div className="grid gap-4">
         <Card className="app-chat-panel min-h-[420px] overflow-hidden sm:min-h-[520px]">
           <CardContent className="flex h-full min-h-0 flex-col p-0">
@@ -101,6 +173,7 @@ export function StudentAiChat({
               className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5"
               ref={scrollerRef}
             >
+              {isLoading ? <LoadingGrid count={1} /> : null}
               {error ? (
                 <div className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
                   {error instanceof Error
@@ -124,12 +197,12 @@ export function StudentAiChat({
                           : "bg-primary text-primary-foreground"
                       }`}
                     >
-                      {isAssistant ? <Markdown>{message.content}</Markdown> : message.content}
+                      {isAssistant ? <Markdown skipHtml disallowedElements={["img"]}>{message.content}</Markdown> : message.content}
                     </div>
                   </div>
                 );
               })}
-              {!data?.messages.length ? (
+              {!isLoading && !error && !data?.messages.length ? (
                 <div className="rounded-[1.6rem] border border-dashed border-border/80 bg-muted/40 px-4 py-5 text-sm text-muted-foreground">
                   Hozircha suhbat mavjud emas. Savolingizni yozing.
                 </div>
@@ -160,7 +233,8 @@ export function StudentAiChat({
                   }}
                 />
                 <Button
-                  disabled={askMutation.isPending || !input.trim()}
+                  disabled={askMutation.isPending || isLoading || usage.data?.remaining === 0 || !input.trim()}
+                  aria-label="Savol yuborish"
                   onClick={() => void submitPrompt(input)}
                   size="icon"
                   className="h-14 w-14 shrink-0 rounded-2xl"

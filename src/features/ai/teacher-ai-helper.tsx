@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Copy, Save } from "lucide-react";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -37,7 +37,7 @@ const tabLabels: Record<TeacherAiValues["mode"], string> = {
 
 export function TeacherAiHelper() {
   const [activeTab, setActiveTab] = useState<TeacherAiValues["mode"]>("summary");
-  const [savedOutput, setSavedOutput] = useState("");
+  const submitting = useRef(false);
 
   const form = useForm({
     resolver: zodResolver(teacherAiSchema),
@@ -53,6 +53,7 @@ export function TeacherAiHelper() {
   });
 
   const mutation = useMutation({
+    retry: false,
     mutationFn: (values: TeacherAiValues) => teacherService.generateAi(values),
     onError: (error) => {
       toast.error(
@@ -66,7 +67,15 @@ export function TeacherAiHelper() {
   async function onSubmit(values: TeacherAiValues) {
     const nextValues = { ...values, mode: activeTab };
     form.setValue("mode", activeTab);
-    await mutation.mutateAsync(nextValues);
+    if (submitting.current) return;
+    submitting.current = true;
+    try {
+      await mutation.mutateAsync(nextValues);
+    } catch {
+      // The mutation displays the failure and keeps the form values.
+    } finally {
+      submitting.current = false;
+    }
   }
 
   return (
@@ -132,7 +141,7 @@ export function TeacherAiHelper() {
                       </div>
                     ) : null}
                     <Button disabled={mutation.isPending} type="submit">
-                      Generatsiya qilish
+                      {mutation.isPending ? "Tayyorlanmoqda…" : "Generatsiya qilish"}
                     </Button>
                   </form>
                 </TabsContent>
@@ -149,18 +158,11 @@ export function TeacherAiHelper() {
               <>
                 <div className="space-y-2 rounded-2xl bg-muted/70 p-4">
                   <h3 className="text-lg font-semibold">{mutation.data.title}</h3>
-                  <p className="text-sm text-muted-foreground">{mutation.data.body}</p>
                 </div>
                 <div className="space-y-2">
-                  {mutation.data.bullets.length ? mutation.data.bullets.map((item) => (
-                    <div className="rounded-2xl border border-border/70 p-4 text-sm" key={item}>
-                      {item}
-                    </div>
-                  )) : (
-                    <div className="rounded-2xl border border-border/70 p-4 text-sm whitespace-pre-wrap">
-                      {mutation.data.rawOutput}
-                    </div>
-                  )}
+                  <div className="rounded-2xl border border-border/70 p-4 text-sm whitespace-pre-wrap">
+                    {mutation.data.rawOutput}
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -168,7 +170,6 @@ export function TeacherAiHelper() {
                     onClick={async () => {
                       const content = [
                         mutation.data.title,
-                        mutation.data.body,
                         mutation.data.rawOutput,
                       ].join("\n");
                       const copied = await copyText(content);
@@ -182,22 +183,7 @@ export function TeacherAiHelper() {
                     <Copy className="h-4 w-4" />
                     Nusxalash
                   </Button>
-                  <Button
-                    onClick={() => {
-                      setSavedOutput(mutation.data.title);
-                      toast.success("Natija saqlandi");
-                    }}
-                    variant="outline"
-                  >
-                    <Save className="h-4 w-4" />
-                    Saqlash
-                  </Button>
                 </div>
-                {savedOutput ? (
-                  <div className="text-sm text-muted-foreground">
-                    Saqlangan qoralama: {savedOutput}
-                  </div>
-                ) : null}
               </>
             ) : (
               <div className="rounded-2xl bg-muted/70 p-5 text-sm text-muted-foreground">

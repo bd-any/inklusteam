@@ -8,6 +8,7 @@ import type {
   AdminDashboardData,
   Assignment,
   AuditEvent,
+  ChatMessage,
   ChatThread,
   ContentPackage,
   Course,
@@ -1276,61 +1277,67 @@ async function getAllMaterialsForAccessibleCourses() {
   );
 }
 
-async function getAssistantThread(): Promise<ChatThread> {
-  const chats = await apiRequest<Array<{ _id?: string; id?: string }>>("/ai/chats");
+type RawAssistantMessage = {
+  _id?: string;
+  id?: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt?: string;
+};
 
-  if (!chats.length) {
-    return {
-      chatId: null,
-      messages: [],
-    };
-  }
-
-  const chatId = extractId(chats[0]);
-  const messages = await apiRequest<
-    Array<{
-      _id?: string;
-      id?: string;
-      role: "user" | "assistant";
-      content: string;
-      createdAt?: string;
-    }>
-  >(`/ai/chats/${chatId}/messages`);
-
+function mapAssistantMessage(message: RawAssistantMessage): ChatMessage {
   return {
-    chatId,
-    messages: messages.map((message) => ({
-      id: extractId(message),
-      role: message.role,
-      content: message.content,
-      createdAt: message.createdAt ?? new Date().toISOString(),
-    })),
+    id: extractId(message),
+    role: message.role,
+    content: message.content,
+    createdAt: message.createdAt ?? new Date().toISOString(),
   };
 }
 
-async function sendAssistantMessage(prompt: string, chatId?: string | null): Promise<ChatThread> {
-  let resolvedChatId = chatId ?? null;
-
-  if (!resolvedChatId) {
-    const createdChat = await apiRequest<{ _id?: string; id?: string }>("/ai/chats", {
-      method: "POST",
-      body: JSON.stringify({
-        title: prompt.slice(0, 60),
-        contextType: "student_assistant",
-      }),
-    });
-
-    resolvedChatId = extractId(createdChat);
-  }
-
-  await apiRequest(`/ai/chats/${resolvedChatId}/messages`, {
-    method: "POST",
-    body: JSON.stringify({
-      message: prompt,
-    }),
+async function listAssistantChats() {
+  const chats = await apiRequest<Array<{ _id?: string; id?: string; title?: string }>>("/ai/chats", {
+    signal: AbortSignal.timeout(15_000),
   });
+  return chats.map((chat) => ({ id: extractId(chat), title: chat.title || "AI suhbati" }));
+}
 
-  return getAssistantThread();
+async function getAssistantThread(chatId?: string): Promise<ChatThread> {
+  const resolvedChatId = chatId ?? (await listAssistantChats())[0]?.id;
+  if (!resolvedChatId) return { chatId: null, messages: [] };
+
+  const messages = await apiRequest<RawAssistantMessage[]>(`/ai/chats/${resolvedChatId}/messages`, {
+    signal: AbortSignal.timeout(15_000),
+  });
+  return { chatId: resolvedChatId, messages: messages.map(mapAssistantMessage) };
+}
+
+async function createAssistantChat() {
+  const chat = await apiRequest<{ _id?: string; id?: string }>("/ai/chats", {
+    method: "POST",
+    body: JSON.stringify({ contextType: "student_assistant" }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const id = extractId(chat);
+  if (!id) throw new Error("Suhbatni ochib bo‘lmadi.");
+  return id;
+}
+
+async function postAssistantMessage(prompt: string, chatId: string) {
+  const response = await apiRequest<{
+    userMessage: RawAssistantMessage;
+    assistantMessage: RawAssistantMessage;
+  }>(`/ai/chats/${chatId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ message: prompt }),
+    signal: AbortSignal.timeout(135_000),
+  });
+  return [mapAssistantMessage(response.userMessage), mapAssistantMessage(response.assistantMessage)];
+}
+
+async function sendAssistantMessage(prompt: string, chatId?: string | null): Promise<ChatThread> {
+  const resolvedChatId = chatId ?? await createAssistantChat();
+  await postAssistantMessage(prompt, resolvedChatId);
+  return getAssistantThread(resolvedChatId);
 }
 
 export const sharedService = {
@@ -1525,8 +1532,14 @@ export const sharedService = {
     return getAllMaterialsForAccessibleCourses();
   },
 
-  async getAssistantThread() {
-    return getAssistantThread();
+  listAssistantChats,
+  getAssistantThread,
+  createAssistantChat,
+  postAssistantMessage,
+  getAssistantUsage() {
+    return apiRequest<{ date: string; timezone: string; used: number; limit: number; remaining: number }>("/ai/usage", {
+      signal: AbortSignal.timeout(15_000),
+    });
   },
 
   async sendAssistantMessage(prompt: string, chatId?: string | null) {
@@ -2463,30 +2476,42 @@ export const teacherService = {
   }) {
     const payload = await apiRequest<{
       title: string;
-      description: string;
-      questions: RawTestQuestion[];
+      description?: string;
+      questions: Array<{
+        prompt: string;
+        options: Array<{ key: "A" | "B" | "C" | "D"; text: string }>;
+        correctOption: "A" | "B" | "C" | "D";
+        explanation?: string;
+      }>;
     }>("/ai/teacher/tests/generate", {
+      signal: AbortSignal.timeout(250_000),
       method: "POST",
       body: JSON.stringify(input),
     });
 
+    if (
+      payload.questions?.length !== input.questionCount ||
+      payload.questions.some((question) =>
+        !question.prompt?.trim() ||
+        question.options?.length !== 4 ||
+        !["A", "B", "C", "D"].every((key) =>
+          question.options.some((option) => option.key === key && option.text?.trim())) ||
+        !question.options.some((option) => option.key === question.correctOption),
+      )
+    ) {
+      throw new Error("AI testi to‘liq tayyorlanmadi. Qayta urining.");
+    }
+
     return {
       title: payload.title,
-      description: payload.description,
-      questions: (payload.questions ?? []).map((question, index) => ({
+      description: payload.description ?? input.description ?? "",
+      questions: payload.questions.map((question, index) => ({
         prompt: question.prompt,
-        options: question.options?.length
-          ? question.options
-          : [
-              { key: "A", text: "" },
-              { key: "B", text: "" },
-              { key: "C", text: "" },
-              { key: "D", text: "" },
-            ],
-        correctOption: (question.correctOption as "A" | "B" | "C" | "D") ?? "A",
+        options: question.options,
+        correctOption: question.correctOption,
         explanation: question.explanation,
-        order: question.order ?? index + 1,
-        id: extractId(question) || `generated-${index + 1}`,
+        order: index + 1,
+        id: `generated-${index + 1}`,
       })),
     } satisfies AiGeneratedTestDraft;
   },
@@ -2573,6 +2598,7 @@ export const teacherService = {
         keyConcepts?: string[];
       }>;
     }>("/ai/teacher/courses/plan", {
+      signal: AbortSignal.timeout(250_000),
       method: "POST",
       body: JSON.stringify({
         courseTitle: values.courseTitle,
@@ -2626,6 +2652,7 @@ export const teacherService = {
       };
       warnings?: string[];
     }>("/ai/teacher/courses/topics/generate", {
+      signal: AbortSignal.timeout(250_000),
       method: "POST",
       body: JSON.stringify({
         courseTitle: values.courseTitle,
@@ -2670,6 +2697,7 @@ export const teacherService = {
   async saveAiCourse(
     values: AiCourseBuilderValues,
     topics: AiCourseDraftTopic[],
+    requestId?: string,
   ): Promise<AiCourseCreateResult> {
     const payload = await apiRequest<{
       courseId: string;
@@ -2677,6 +2705,7 @@ export const teacherService = {
       createdTestsCount: number;
       warnings?: string[];
     }>("/ai/teacher/courses/create", {
+      signal: AbortSignal.timeout(25_000),
       method: "POST",
       body: JSON.stringify({
         courseTitle: values.courseTitle,
@@ -2685,6 +2714,7 @@ export const teacherService = {
         difficultyLevel: values.difficultyLevel,
         includeTest: values.includeTest,
         questionCount: values.includeTest ? values.questionCount : undefined,
+        requestId,
         selectedTopics: topics.map((topic) => ({
           title: topic.title,
           description: topic.description || undefined,
@@ -2881,6 +2911,7 @@ export const teacherService = {
       chatId?: string;
       output: string;
     }>("/ai/generate", {
+      signal: AbortSignal.timeout(250_000),
       method: "POST",
       body: JSON.stringify({
         type: promptType,
@@ -3188,6 +3219,7 @@ export const adminService = {
   async getAiSettings() {
     return apiRequest<{
       provider: string;
+      activeProvider?: string;
       model: string;
       baseUrl: string;
       timeoutMs: number;
@@ -3199,6 +3231,7 @@ export const adminService = {
     const payload = await apiRequest<{
       text: string;
     }>("/ai/settings/test", {
+      signal: AbortSignal.timeout(130_000),
       method: "POST",
       body: JSON.stringify({
         prompt,

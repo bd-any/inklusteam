@@ -65,6 +65,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     method: request.method,
     headers,
     cache: "no-store",
+    ...(path[0] === "ai" ? { signal: request.signal } : {}),
   };
 
   if (!["GET", "HEAD"].includes(request.method)) {

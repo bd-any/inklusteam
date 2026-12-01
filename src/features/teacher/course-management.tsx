@@ -40,7 +40,7 @@ export function TeacherCourseManagement() {
     },
   });
 
-  if (isLoading) {
+  if (isLoading && !isAiModalOpen) {
     return <LoadingGrid count={2} />;
   }
 

@@ -37,7 +37,9 @@ export function AdminAiSettings() {
   });
 
   const mutation = useMutation({
+    retry: false,
     mutationFn: (values: AiTestValues) => adminService.testAiPrompt(values.prompt),
+    onMutate: () => setResult(""),
     onSuccess: (output) => {
       setResult(output);
       toast.success("AI agent javobi olindi");
@@ -67,7 +69,8 @@ export function AdminAiSettings() {
             <div className="rounded-2xl bg-muted/70 p-4">
               <p className="font-semibold text-foreground">Asosiy agent</p>
               <p className="mt-1">
-                {settingsQuery.data?.provider ?? "AI"} / {settingsQuery.data?.model ?? "—"}
+                {(settingsQuery.data?.activeProvider ?? settingsQuery.data?.provider) === "openai"
+                  ? "OpenAI" : settingsQuery.data?.provider ?? "AI"} / {settingsQuery.data?.model ?? "—"}
               </p>
             </div>
             <div className="rounded-2xl bg-muted/70 p-4">
@@ -77,9 +80,11 @@ export function AdminAiSettings() {
             <div className="rounded-2xl bg-muted/70 p-4">
               <p className="font-semibold text-foreground">Holat</p>
               <p className="mt-1">
-                {settingsQuery.data?.configured
-                  ? `AI provider sozlangan.`
-                  : "AI provider uchun kalit yoki muhit sozlamalari to'liq emas."}
+                {settingsQuery.isError
+                  ? "AI sozlamalarini yuklab bo‘lmadi."
+                  : settingsQuery.data?.configured
+                    ? "OpenAI kaliti sozlangan. Ulanishni sinovdan o‘tkazing."
+                    : "OpenAI API kaliti sozlanmagan."}
               </p>
             </div>
           </CardContent>
@@ -92,7 +97,9 @@ export function AdminAiSettings() {
           <CardContent className="space-y-4">
             <form
               className="space-y-4"
-              onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+              onSubmit={form.handleSubmit((values) => {
+                if (!mutation.isPending) mutation.mutate(values);
+              })}
             >
               <div className="space-y-2">
                 <Label htmlFor="prompt">Test prompt</Label>
